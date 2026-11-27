@@ -29,6 +29,7 @@ import {
   UserCog
 } from 'lucide-react'
 import type { SettingsNavigationBuildOptions } from './settings-navigation-build-options'
+import { ORCA_LOCAL_ONLY_BUILD } from '../../../../../shared/desktop-distribution/local-only-build'
 
 export function buildCapabilitySettingsSections(
   {
@@ -149,8 +150,9 @@ export function buildSetupSettingsSections(
   t: Translate = translate
 ): SettingsNavSection[] {
   const showDesktopOnlySettings = !isWebClient
+  const showOnlineServiceSettings = showDesktopOnlySettings && !ORCA_LOCAL_ONLY_BUILD
   return [
-    ...(showDesktopOnlySettings
+    ...(showOnlineServiceSettings
       ? [
           {
             id: 'orca-account',
@@ -226,7 +228,7 @@ export function buildSetupSettingsSections(
       searchEntries: getIntegrationsPaneSearchEntries(),
       group: 'setup'
     },
-    ...(showDesktopOnlySettings
+    ...(showOnlineServiceSettings
       ? [
           {
             id: 'mobile',

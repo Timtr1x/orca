@@ -4,6 +4,7 @@ import {
 } from '../../../shared/network/cloud-service-url'
 import { resolvePushGatewayOrigin } from '../../runtime/push/push-gateway-origin'
 import { getAppEnvironment, hasAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
+import { ORCA_LOCAL_ONLY_BUILD } from '../../../shared/desktop-distribution/local-only-build'
 
 export type OrcaCloudAuthConfig = {
   apiBaseUrl: string
@@ -40,6 +41,9 @@ export function getOrcaCloudAuthConfig(
   env: NodeJS.ProcessEnv = process.env,
   packaged: boolean = isPackagedOrcaBuild()
 ): { configured: true; config: OrcaCloudAuthConfig } | { configured: false; setupMessage: string } {
+  if (ORCA_LOCAL_ONLY_BUILD) {
+    return { configured: false, setupMessage: 'Orca Cloud is turned off in this local-only build.' }
+  }
   // Plain HTTP token endpoints are development-only.
   const allowLoopbackHttp = !packaged
   const cleanEndpointUrl = (value: string | undefined): string | null =>

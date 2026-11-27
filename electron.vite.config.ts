@@ -46,6 +46,9 @@ const ORCA_DIAGNOSTICS_TOKEN_URL_LITERAL =
     ? JSON.stringify(orcaDiagnosticsTokenUrl)
     : 'null'
 
+// This fork builds local-only by default; `ORCA_LOCAL_ONLY=0` restores remote access and Orca cloud.
+const ORCA_LOCAL_ONLY_LITERAL = JSON.stringify(process.env.ORCA_LOCAL_ONLY !== '0')
+
 const darkBuildSwitches: {
   darkBuildDefines: () => Record<string, string>
   darkBuildMarkers: () => { fileName: string; text: string }[]
@@ -231,6 +234,7 @@ export const electronViteConfig: UserConfig = {
       ORCA_POSTHOG_WRITE_KEY: ORCA_POSTHOG_WRITE_KEY_LITERAL,
       ORCA_DIAGNOSTICS_TOKEN_URL: ORCA_DIAGNOSTICS_TOKEN_URL_LITERAL,
       ORCA_BUILD_COMMIT: ORCA_BUILD_COMMIT_LITERAL,
+      ORCA_LOCAL_ONLY: ORCA_LOCAL_ONLY_LITERAL,
       ...DARK_BUILD_DEFINES
     },
     // @xterm/headless declares exports:null; point Vite directly at its published CJS main to permit inlining.
@@ -254,6 +258,7 @@ export const electronViteConfig: UserConfig = {
     cacheDir: resolve('.cache/vite/renderer'),
     define: {
       ORCA_BUILD_COMMIT: ORCA_BUILD_COMMIT_LITERAL,
+      ORCA_LOCAL_ONLY: ORCA_LOCAL_ONLY_LITERAL,
       ...DARK_BUILD_DEFINES
     },
     resolve: {

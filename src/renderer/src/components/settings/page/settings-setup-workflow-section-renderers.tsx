@@ -18,6 +18,7 @@ import { getSettingsHostServerName, type SettingsRenderContext } from './setting
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { WorkspaceCleanupSettingsPane } from '../workspace-cleanup/WorkspaceCleanupSettingsPane'
 import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
+import { ORCA_LOCAL_ONLY_BUILD } from '../../../../../shared/desktop-distribution/local-only-build'
 
 export function renderOrcaAccountSettingsSection(
   context: SettingsRenderContext,
@@ -25,7 +26,7 @@ export function renderOrcaAccountSettingsSection(
 ): React.JSX.Element | null {
   const { model, navigation, view } = context
   const serverName = getSettingsHostServerName(model, t)
-  return model.showDesktopOnlySettings ? (
+  return model.showDesktopOnlySettings && !ORCA_LOCAL_ONLY_BUILD ? (
     <SettingsSection
       id="orca-account"
       title={t('auto.components.settings.orcaAccount.title', 'Orca Account')}
@@ -151,7 +152,7 @@ export function renderMobileSettingsSection(
   t: Translate = translate
 ): React.JSX.Element | null {
   const { model, navigation, view } = context
-  return model.showDesktopOnlySettings ? (
+  return model.showDesktopOnlySettings && !ORCA_LOCAL_ONLY_BUILD ? (
     <SettingsSection
       id="mobile"
       title={t('auto.components.settings.Settings.c40dadaac8', 'Mobile')}

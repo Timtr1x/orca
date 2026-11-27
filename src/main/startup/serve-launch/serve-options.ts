@@ -3,6 +3,7 @@ import {
   getServeOptionValidationError
 } from '../../../shared/remote-runtime/serve-supervisor/serve-option-validation'
 import { resolveOrcadBindHost } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-bind-address'
+import { ORCA_LOCAL_ONLY_BUILD } from '../../../shared/desktop-distribution/local-only-build'
 
 export type ServeOptions = {
   json: boolean
@@ -96,6 +97,12 @@ function hasFlag(argv: readonly string[], flags: readonly string[]): boolean {
 
 /** Parse and validate the serve options shared by direct CLI and Electron startup paths. */
 export function getServeOptions(argv: readonly string[]): ServeOptions {
+  // Serving is remote access by definition; the caller prints this and exits.
+  if (ORCA_LOCAL_ONLY_BUILD) {
+    throw new Error(
+      'orca serve is unavailable in local-only builds; rebuild with ORCA_LOCAL_ONLY=0.'
+    )
+  }
   const optionsArgv = optionsBeforeTerminator(argv)
   const typoError = getServeFlagTypoError(optionsArgv)
   if (typoError) {

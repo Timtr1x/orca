@@ -51,6 +51,7 @@ import { DeclaredDesktopClients } from './pairing/declared-desktop-clients'
 import { AuthenticatedSourceRecorder } from './network-source-policy-store'
 import type { ServeNetworkSourceOptions } from './serve-network-source-policy'
 import type { WebSocketSourceGuard } from '../transports/websocket/source-admission/ws-network-source-guard'
+import { ORCA_LOCAL_ONLY_BUILD } from '../../../../shared/desktop-distribution/local-only-build'
 
 export class RuntimeRpcState {
   protected readonly runtime: OrcaRuntimeService
@@ -162,7 +163,8 @@ export class RuntimeRpcState {
     this.userDataPath = userDataPath
     this.pid = pid
     this.platform = platform
-    this.enableWebSocket = enableWebSocket
+    // Local-only builds serve the CLI over the Unix socket/named pipe alone; no TCP listener for phones or paired hosts.
+    this.enableWebSocket = enableWebSocket && !ORCA_LOCAL_ONLY_BUILD
     this.wsPort = wsPort
     this.preferPinnedWsPort = preferPinnedWsPort
     this.requirePinnedWsPort = requirePinnedWsPort

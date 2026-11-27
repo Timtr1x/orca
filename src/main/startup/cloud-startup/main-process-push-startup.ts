@@ -4,10 +4,14 @@ import { executionHostPushCoverage } from '../../notifications/execution-host-pu
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type { OrcaRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
 import { mainProcessState as state } from '../main-process-state'
+import { ORCA_LOCAL_ONLY_BUILD } from '../../../shared/desktop-distribution/local-only-build'
 
 // Push authenticates by host keypair, so accountless hosts must register phones too; shared startup state supplies the runtime in both modes.
 export function startDesktopPushService(runtimeRpc: OrcaRuntimeRpcServer): void {
   const runtime: OrcaRuntimeService | null = state.core.runtime
+  if (ORCA_LOCAL_ONLY_BUILD) {
+    return
+  }
   if (!runtime) {
     console.warn('[push] Background push startup skipped: runtime not started')
     return

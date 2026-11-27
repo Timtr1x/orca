@@ -1,6 +1,7 @@
 import type React from 'react'
 
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
+import { ORCA_LOCAL_ONLY_BUILD } from '../../../../../shared/desktop-distribution/local-only-build'
 import type { StatusBarItem } from '../../../../../shared/ui-chrome/ui-chrome-types'
 import type { FeatureInteractionId } from '../../../../../shared/feature-education/interactions/feature-interaction-catalog'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
@@ -314,30 +315,32 @@ export function AppearanceWindowSidebarSection({
                 />
               </SearchableSetting>
 
-              <SearchableSetting
-                title={t(
-                  'auto.components.settings.AppearancePane.d2b4ddbea0',
-                  'Show Orca Mobile button'
-                )}
-                description={sidebarEntries[2]?.description}
-                keywords={sidebarEntries[2]?.keywords ?? ['mobile', 'phone', 'sidebar']}
-              >
-                <SettingsSwitchRow
-                  label={t(
+              {ORCA_LOCAL_ONLY_BUILD ? null : (
+                <SearchableSetting
+                  title={t(
                     'auto.components.settings.AppearancePane.d2b4ddbea0',
                     'Show Orca Mobile button'
                   )}
-                  // Explain the remaining Toolbox route so hiding the shortcut cannot imply feature removal.
-                  description={t(
-                    'auto.components.settings.AppearancePane.61d842eca0',
-                    'Show the Orca Mobile shortcut in the sidebar. It remains available from Toolbox.'
-                  )}
-                  checked={settings.showMobileButton !== false}
-                  onChange={() =>
-                    updateSettings({ showMobileButton: !(settings.showMobileButton !== false) })
-                  }
-                />
-              </SearchableSetting>
+                  description={sidebarEntries[2]?.description}
+                  keywords={sidebarEntries[2]?.keywords ?? ['mobile', 'phone', 'sidebar']}
+                >
+                  <SettingsSwitchRow
+                    label={t(
+                      'auto.components.settings.AppearancePane.d2b4ddbea0',
+                      'Show Orca Mobile button'
+                    )}
+                    // Explain the remaining Toolbox route so hiding the shortcut cannot imply feature removal.
+                    description={t(
+                      'auto.components.settings.AppearancePane.61d842eca0',
+                      'Show the Orca Mobile shortcut in the sidebar. It remains available from Toolbox.'
+                    )}
+                    checked={settings.showMobileButton !== false}
+                    onChange={() =>
+                      updateSettings({ showMobileButton: !(settings.showMobileButton !== false) })
+                    }
+                  />
+                </SearchableSetting>
+              )}
 
               <SearchableSetting
                 title={getShowPinnedWorktreesInGroupsEntry().title}

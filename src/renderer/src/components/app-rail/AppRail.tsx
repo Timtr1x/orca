@@ -36,6 +36,7 @@ import {
   type AppRailDestinationId
 } from './app-rail-destinations'
 import { getTitlebarSidebarToggle } from '@/app-shell/chrome/titlebar-sidebar-toggle-ref'
+import { ORCA_LOCAL_ONLY_BUILD } from '../../../../shared/desktop-distribution/local-only-build'
 
 /** Icon-only app navigation below the left titlebar; one tab stop, arrow keys move within it. */
 export function AppRail({
@@ -223,7 +224,9 @@ export function AppRail({
   }
   const shownDestinationSet = new Set<AppRailDestinationId>(shownDestinations)
   // Every page but Workspaces, in rail order, shown or not.
-  const customizeRows: AppRailCustomizeRow[] = APP_RAIL_DESTINATION_IDS.map((id) => ({
+  const customizeRows: AppRailCustomizeRow[] = APP_RAIL_DESTINATION_IDS.filter(
+    (id) => !(ORCA_LOCAL_ONLY_BUILD && id === 'mobile')
+  ).map((id) => ({
     id,
     label: destinationLabel(id),
     icon: destinationIcon(id, 14, undefined, 'size-3.5'),

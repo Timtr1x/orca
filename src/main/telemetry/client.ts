@@ -27,6 +27,7 @@ import { captureOptOutBeforeSdkOptOut } from './opt-out-capture'
 import { flushPickerAccepts, rollUpPickerAccept } from './picker-accept-rollup'
 import { saveDashboardActiveDay, trackedDashboardActiveDays } from './agent-dashboard-active-days'
 import { commonPropsSchema, validate } from './validator'
+import { ORCA_LOCAL_ONLY_BUILD } from '../../shared/desktop-distribution/local-only-build'
 
 export { shouldOptOutSdkAtInit } from './posthog-transport'
 
@@ -74,7 +75,13 @@ export function initTelemetry(store: Store, scheduleStart: postHogStart.StartSch
   postHogStart.resetStart()
   recordSharingAtLaunch(store)
 
-  if (!TELEMETRY_ENABLED || !IS_OFFICIAL_BUILD || BUILD_IDENTITY === null || WRITE_KEY === null) {
+  if (
+    !TELEMETRY_ENABLED ||
+    ORCA_LOCAL_ONLY_BUILD ||
+    !IS_OFFICIAL_BUILD ||
+    BUILD_IDENTITY === null ||
+    WRITE_KEY === null
+  ) {
     return
   }
 

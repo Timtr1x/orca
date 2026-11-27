@@ -54,6 +54,8 @@ import {
   getRequiredTeamPlugins
 } from '../../plugins/installation/plugin-team-install-policy'
 
+import { pluginFetchesAllowed, pluginSeedAllowed } from '../../plugins/catalog/plugin-fetch-policy'
+
 const PLUGIN_AUTO_UPDATE_STARTUP_DELAY_MS = 60_000
 // Why: the official catalog fetch must not compete with first paint; opening the marketplace seeds sooner.
 const PLUGIN_MARKETPLACE_SEED_STARTUP_DELAY_MS = 15_000
@@ -74,7 +76,7 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
     // Why packaged only (like the safety list): dev and e2e runs must not reach the network unasked.
     isFetchAllowed: () =>
       store.getSettings().pluginSystemEnabled === true &&
-      (app.isPackaged || process.env.ORCA_PLUGIN_INSTALL_STATS === '1')
+      (pluginFetchesAllowed() || process.env.ORCA_PLUGIN_INSTALL_STATS === '1')
   })
   core.pluginInstallStatsService.onChanged(() => {
     for (const window of BrowserWindow.getAllWindows()) {
@@ -92,7 +94,7 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
     getTeamCapabilities: getActiveTeamCapabilities
   })
   const requestOfficialMarketplaceSeed = (): void => {
-    if (store.getSettings().pluginSystemEnabled !== true) {
+    if (!pluginSeedAllowed() || store.getSettings().pluginSystemEnabled !== true) {
       return
     }
     void core.pluginMarketplaceService
@@ -185,7 +187,7 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
     isKillListed: (pluginKey) => Boolean(getPluginBlock(pluginKey))
   })
   // Why packaged only (like the safety list): dev and e2e runs must not update fixtures unasked.
-  const autoUpdateScheduled = app.isPackaged || process.env.ORCA_PLUGIN_AUTO_UPDATE === '1'
+  const autoUpdateScheduled = pluginFetchesAllowed() || process.env.ORCA_PLUGIN_AUTO_UPDATE === '1'
   const syncPluginAutoUpdate = (runNow: boolean): void => {
     if (!autoUpdateScheduled) {
       return
@@ -240,14 +242,14 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
       requestBundledPluginBootstrap()
       requestOfficialMarketplaceSeed()
     }
-    if (app.isPackaged && updates.pluginSystemEnabled === true) {
+    if (pluginFetchesAllowed() && updates.pluginSystemEnabled === true) {
       void core.pluginKillListService
         ?.refresh()
         .catch((error) =>
           console.warn('[plugins] failed to refresh plugin safety list; using cached state:', error)
         )
     }
-    if (app.isPackaged && updates.pluginSystemEnabled !== undefined) {
+    if (pluginFetchesAllowed() && updates.pluginSystemEnabled !== undefined) {
       core.pluginKillListService?.syncPeriodicRefresh(updates.pluginSystemEnabled === true)
     }
     if (updates.pluginSystemEnabled !== undefined || updates.pluginUpdatePolicy !== undefined) {
@@ -279,7 +281,7 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
       setTimeout(() => syncPluginAutoUpdate(true), PLUGIN_AUTO_UPDATE_STARTUP_DELAY_MS).unref?.()
     })
     .catch((error) => console.warn('[plugins] failed to initialize plugin service:', error))
-  if (app.isPackaged && store.getSettings().pluginSystemEnabled === true) {
+  if (pluginFetchesAllowed() && store.getSettings().pluginSystemEnabled === true) {
     void core.pluginKillListService
       .refresh()
       .catch((error) =>

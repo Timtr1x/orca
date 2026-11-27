@@ -24,6 +24,7 @@ import { agentCliUpdateDefinition, type AgentCliUpdatePlan } from './agent-cli-u
 import { checkThroughGate, updateThroughGate } from './agent-cli-update-gate'
 import { runAgentCliUpdater, type UpdaterRun } from './agent-cli-updater-process'
 import { PrioritySemaphore } from '../../shared/concurrency/priority-semaphore'
+import { ORCA_LOCAL_ONLY_BUILD } from '../../shared/desktop-distribution/local-only-build'
 
 // An unread version (e.g. a slow first start) is asked again after this, not on every check.
 const UNREAD_RETRY_MS = 10 * 60_000
@@ -138,6 +139,10 @@ export async function checkAgentCliUpdates(
   settings: AgentCliUpdateSettings,
   requested: readonly string[] = LEGACY_AGENT_CLI_UPDATE_AGENTS
 ): Promise<AgentCliUpdate[]> {
+  // Each check asks npm/GitHub for the latest release; local-only builds never look.
+  if (ORCA_LOCAL_ONLY_BUILD) {
+    return []
+  }
   const agents = [...new Set(requested)].filter(
     (agent): agent is AgentCliUpdateAgent =>
       isAgentCliUpdateAgent(agent) && isTuiAgentEnabled(agent, settings.disabledTuiAgents)

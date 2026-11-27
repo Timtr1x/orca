@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
 import type { PublicKnownRuntimeEnvironment } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
+import { ORCA_LOCAL_ONLY_BUILD } from '../../../../../../shared/desktop-distribution/local-only-build'
 import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
@@ -193,7 +194,8 @@ export function RuntimeEnvironmentsPane({
       keywords={searchEntry.keywords}
       className="max-w-none space-y-6"
     >
-      {canGeneratePairingUrl ? <RuntimeShareComputerSection /> : null}
+      {/* Local-only builds run no inbound listener, so this computer can't be paired to. */}
+      {canGeneratePairingUrl && !ORCA_LOCAL_ONLY_BUILD ? <RuntimeShareComputerSection /> : null}
 
       <RuntimeDefaultHostRow
         allowLocalRuntime={allowLocalRuntime}

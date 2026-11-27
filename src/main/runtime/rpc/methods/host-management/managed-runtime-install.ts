@@ -43,6 +43,7 @@ import {
   standInSpec
 } from './managed-copy-detection'
 import { hasExplicitTuiLaunchCommand } from '../../../../../shared/agent-launch/startup/tui-agent-launch-command-override'
+import { ORCA_LOCAL_ONLY_BUILD } from '../../../../../shared/desktop-distribution/local-only-build'
 
 const installations = new Map<string, ManagedRuntimeInstallation>()
 const revisionClocks = new Map<string, RevisionClock>()
@@ -250,7 +251,7 @@ function checkForUpdate(key: string): void {
 /** Keep Orca's own copies current without a client ever prompting: once after launch, then as they're used.
  *  Installs only add a release folder, so chats on the older one keep running it. */
 export function startManagedRuntimeAutoUpdates(): void {
-  if (autoUpdatesStarted) {
+  if (autoUpdatesStarted || ORCA_LOCAL_ONLY_BUILD) {
     return
   }
   autoUpdatesStarted = true
